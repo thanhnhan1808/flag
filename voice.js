@@ -11,7 +11,7 @@
     if (ctx.state !== 'running') ctx.resume();
     return ctx;
   };
-  const load = f => files[f] ||= fetch(`audio/${f}.mp3?v=3`).then(r => {
+  const load = f => files[f] ||= fetch(`audio/${f}.mp3?v=4`).then(r => {
     if (!r.ok) throw Error(r.status);
     return r.arrayBuffer();
   }).catch(e => { delete files[f]; throw e });
