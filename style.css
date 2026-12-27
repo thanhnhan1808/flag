@@ -162,7 +162,7 @@ body.space{background:#05061a;--deep:#05061a}
 @media(min-width:761px){#pcard{width:380px}.space.has-card .chips{right:400px}.space.has-card .zoom{right:420px}}
 @media(max-width:1040px){nav button{padding:8px 11px}header h1{font-size:23px}}
 @media(max-width:760px){
-  nav button{padding:8px 4px;gap:5px;font-size:15px}nav svg{width:20px;height:20px}
+  nav button{padding:8px 4px;gap:5px;font-size:15px;white-space:nowrap;flex:1 1 auto}nav svg{width:20px;height:20px}
   #pcard{display:block;max-height:52%;overflow-y:auto;padding:12px}
   .names{grid-template-columns:1fr 1fr;padding-right:0;margin-top:52px}.names button{min-height:54px;padding:6px 10px;font-size:19px;gap:8px}.names small{font-size:12px}
   #pcard::before{content:attr(data-name);position:absolute;left:16px;top:20px;font:800 24px/1.1 "Baloo 2",sans-serif}

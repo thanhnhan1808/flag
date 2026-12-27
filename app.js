@@ -32,7 +32,7 @@
   App.layout = layout;
   function show(k) {
     open = k; const c = App.by[k], l = App.lang, o = l === 'vi' ? 'en' : 'vi', card = $('#card');
-    card.className = ''; card.hidden = true; void card.offsetWidth; card.hidden = false;
+    card.className = 'card'; card.hidden = true; void card.offsetWidth; card.hidden = false;
     card.innerHTML = `<button class="close round" aria-label="${App.t('close')}">${icon('x')}</button>
       <img class="flag" src="${flag(k)}" alt=""><div><h2>${c[l]}</h2><p class="other">${c[o]}</p></div>
       <dl><div><dt>${App.t('capital')}</dt><dd>${l === 'vi' ? c.cv : c.ce}</dd></div><div><dt>${App.t('region')}</dt><dd>${App.t(c.r)}</dd></div></dl>${App.sayButtons()}`;
@@ -42,9 +42,10 @@
   App.select = k => { show(k); G.select(k) };
   G.onpick = (k, name) => {
     if (k) return App.select(k); hide();
+    document.body.classList.toggle('has-card', !!name);
     if (name) {
       if (App.lang === 'vi') name = VI_EXTRA[name] || name;
-      const c = $('#card'); c.className = 'plain'; c.hidden = false; c.innerHTML = `<button class="close round" aria-label="${App.t('close')}">${icon('x')}</button><h2></h2><p>${App.t('extra')}</p>`; c.querySelector('h2').textContent = name }
+      const c = $('#card'); c.className = 'card plain'; c.hidden = false; c.innerHTML = `<button class="close round" aria-label="${App.t('close')}">${icon('x')}</button><h2></h2><p>${App.t('extra')}</p>`; c.querySelector('h2').textContent = name }
   };
   $('#card').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.say) App.say(b, b.dataset.say, open + 'n', open + 'c'); else hide() };
 
