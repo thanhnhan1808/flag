@@ -2,9 +2,9 @@
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const T = {
-    vi: { brand: 'Địa cầu quốc kỳ', explore: 'Khám phá', game: 'Đoán cờ', names: 'Hiện tên', find: 'Tra cứu', hint: 'Xoay quả địa cầu rồi bấm vào một nước', search: 'Tìm nước hoặc thủ đô', capital: 'Thủ đô', region: 'Khu vực', none: 'Không tìm thấy nước nào', close: 'Đóng', zin: 'Phóng to', zout: 'Thu nhỏ', extra: 'Vùng này không nằm trong danh sách 195 nước của trang.',
+    vi: { brand: 'Địa cầu quốc kỳ', explore: 'Khám phá', game: 'Đoán cờ', space: 'Hệ Mặt Trời', overview: 'Xem tất cả', spaceHint: 'Bấm vào một hành tinh để làm quen', names: 'Hiện tên', find: 'Tra cứu', hint: 'Xoay quả địa cầu rồi bấm vào một nước', search: 'Tìm nước hoặc thủ đô', capital: 'Thủ đô', region: 'Khu vực', none: 'Không tìm thấy nước nào', close: 'Đóng', zin: 'Phóng to', zout: 'Thu nhỏ', extra: 'Vùng này không nằm trong danh sách 195 nước của trang.',
       sea: 'Đông Nam Á', asia: 'Châu Á', europe: 'Châu Âu', america: 'Châu Mỹ', africa: 'Châu Phi', oceania: 'Châu Đại Dương', world: 'Cả thế giới' },
-    en: { brand: 'Globe of flags', explore: 'Explore', game: 'Flag quiz', names: 'Show names', find: 'Search', hint: 'Spin the globe, then tap a country', search: 'Find a country or capital', capital: 'Capital', region: 'Region', none: 'No country found', close: 'Close', zin: 'Zoom in', zout: 'Zoom out', extra: 'This area is not one of the 195 countries listed here.',
+    en: { brand: 'Globe of flags', explore: 'Explore', game: 'Flag quiz', space: 'Solar system', overview: 'See all', spaceHint: 'Tap a planet to meet it', names: 'Show names', find: 'Search', hint: 'Spin the globe, then tap a country', search: 'Find a country or capital', capital: 'Capital', region: 'Region', none: 'No country found', close: 'Close', zin: 'Zoom in', zout: 'Zoom out', extra: 'This area is not one of the 195 countries listed here.',
       sea: 'Southeast Asia', asia: 'Asia', europe: 'Europe', america: 'Americas', africa: 'Africa', oceania: 'Oceania', world: 'Whole world' }
   };
   const VI_EXTRA = { Antarctica: 'Châu Nam Cực', Greenland: 'Greenland (thuộc Đan Mạch)', Taiwan: 'Đài Loan', 'Hong Kong': 'Hồng Kông', Macao: 'Ma Cao', 'W. Sahara': 'Tây Sahara', 'Puerto Rico': 'Puerto Rico (thuộc Hoa Kỳ)', 'New Caledonia': 'New Caledonia (thuộc Pháp)', 'Falkland Is.': 'Quần đảo Falkland', 'Faeroe Is.': 'Quần đảo Faroe (thuộc Đan Mạch)', 'Fr. Polynesia': 'Polynésie thuộc Pháp' };
@@ -12,7 +12,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
   const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`, urls = {}, flag = k => urls[k] ||= URL.createObjectURL(new Blob([FLAGS[k]], { type: 'image/svg+xml' }));
   const App = window.App = { lang: store.get('co-lang', 'vi'), mode: 'explore', t: k => T[App.lang][k], store, icon, flag, $, by: Object.fromEntries(COUNTRIES.map(c => [c.k, c])) };
-  const G = window.Globe || { select() {}, clear() {}, region() {}, zoom() {}, names() {}, lang() {}, shift() {}, game() {} };
+  const G = window.Globe || { select() {}, clear() {}, region() {}, zoom() {}, names() {}, lang() {}, shift() {}, game() {}, sleep() {} };
   let open = null, region = 'world';
 
   // nút loa: nhấp nháy trong lúc đọc
@@ -66,19 +66,19 @@
   function regions() { $('#regions').innerHTML = ['world', 'sea', 'asia', 'europe', 'america', 'africa', 'oceania'].map(r => `<button data-r="${r}" aria-pressed="${r === region}">${App.t(r)}</button>`).join('') }
 
   App.setMode = m => {
-    App.mode = m; Voice.stop(); document.body.className = m; $('#explore').hidden = m !== 'explore'; $('#game').hidden = m !== 'game';
-    $$('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); open = null; $('#card').hidden = true; G.game(m === 'game'); if (m === 'game') App.openGame?.(); layout();
-    try { history.replaceState(null, '', m === 'game' ? '#game' : '#explore') } catch {}
+    App.mode = m; Voice.stop(); document.body.className = m; $('#explore').hidden = m !== 'explore'; $('#game').hidden = m !== 'game'; $('#space').hidden = $('#sky').hidden = $('#tags').hidden = m !== 'space'; $('#gl').hidden = $('#labels').hidden = m === 'space'; G.sleep(m === 'space');
+    $$('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); open = null; $('#card').hidden = true; G.game(m === 'game'); if (m === 'game') App.openGame?.(); layout(); if (m === 'space') App.openSpace(); else App.closeSpace();
+    try { history.replaceState(null, '', '#' + m) } catch {}
   };
   $('nav').onclick = e => { const b = e.target.closest('button'); if (b) App.setMode(b.dataset.mode) };
   App.setLang = l => {
     App.lang = l; store.set('co-lang', l); document.documentElement.lang = l; G.lang(l); $$('[data-t]').forEach(n => n.textContent = App.t(n.dataset.t));
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); $('#q').placeholder = App.t('search'); $('#q').setAttribute('aria-label', App.t('search'));
     for (const [id, k] of [['#find-x', 'close'], ['#z-in', 'zin'], ['#z-out', 'zout']]) $(id).setAttribute('aria-label', App.t(k));
-    regions(); if (!$('#finder').hidden) list(); if (open) show(open); if (App.mode === 'game') App.redrawGame?.();
+    regions(); if (!$('#finder').hidden) list(); if (open) show(open); if (App.mode === 'game') App.redrawGame?.(); App.redrawSpace?.();
   };
   $('.lang').onclick = e => { const b = e.target.closest('button'); if (b) App.setLang(b.dataset.lang) };
   addEventListener('resize', layout); addEventListener('keydown', e => { if (e.key === 'Escape' && App.mode === 'explore') hide() });
   App.setLang(App.lang);
-  addEventListener('DOMContentLoaded', () => App.setMode(location.hash === '#game' ? 'game' : 'explore'));
+  addEventListener('DOMContentLoaded', () => App.setMode(['game', 'space'].find(m => location.hash === '#' + m) || 'explore'));
 }

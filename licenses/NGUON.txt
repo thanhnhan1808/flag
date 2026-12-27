@@ -1,3 +1,5 @@
 Quốc kỳ: flag-icons (MIT). Bản đồ: Natural Earth qua world-atlas (phạm vi công cộng).
 Thư viện: three.js (MIT), d3-geo, topojson-client (ISC).
 Giọng Việt: mô hình Piper vi_VN-vais1000 (dữ liệu VAIS-1000, CC BY 4.0). Giọng Anh: Kokoro v0.19 (Apache 2.0).
+Ảnh bề mặt Mặt Trời, các hành tinh, Mặt Trăng, vành Sao Thổ và ảnh sao nền: Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, đã thu nhỏ.
+Dải Ngân Hà: ảnh sao nền ở trên, thêm các đám mây sao vẽ bằng thuật toán.

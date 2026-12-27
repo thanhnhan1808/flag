@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Địa cầu quốc kỳ</title>
-<meta name="claude:search" content="Quả địa cầu 3D xoay được với 195 nước: bấm vào một nước để xem quốc kỳ, thủ đô và nghe đọc tên bằng tiếng Việt hoặc tiếng Anh. Kèm trò chơi đoán cờ song ngữ cho trẻ em, 7 màn từ Đông Nam Á đến cả thế giới. Interactive 3D globe and flag quiz for kids.">
+<meta name="claude:search" content="Quả địa cầu 3D xoay được với 195 nước: bấm vào một nước để xem quốc kỳ, thủ đô và nghe đọc tên bằng tiếng Việt hoặc tiếng Anh. Kèm trò chơi đoán cờ song ngữ cho trẻ em, 7 màn từ Đông Nam Á đến cả thế giới. Có thêm hệ Mặt Trời 3D với các hành tinh bấm được. Interactive 3D globe, flag quiz and solar system for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07444d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2355c8cf'/%3E%3Cpath d='M9 26V7h15l-4 5 4 5H11' fill='%23ff7a66' stroke='%2307363d' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="explore">
 <svg hidden>
@@ -19,18 +19,24 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5c5-2.5 8 2.5 14 0v9c-6 2.5-9-2.5-14 0"/></symbol>
+  <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M7 14.5C3.5 17 2 19 2.8 20c1.200 1.5 7-1.800 12-6.200S22.400 5 21.2 3.800c-1-.8-3 .4-5.700 2.700"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></symbol>
 </svg>
 
 <canvas id="gl" aria-label="Quả địa cầu 3D"></canvas>
 <canvas id="labels" aria-hidden="true"></canvas>
+<canvas id="sky" aria-label="Hệ Mặt Trời 3D" hidden></canvas>
+<canvas id="tags" aria-hidden="true" hidden></canvas>
 
 <header>
   <h1 data-t="brand">Địa cầu quốc kỳ</h1>
   <nav>
     <button id="tab-explore" data-mode="explore"><svg><use href="#i-globe"/></svg><span data-t="explore">Khám phá</span></button>
     <button id="tab-game" data-mode="game"><svg><use href="#i-flag"/></svg><span data-t="game">Đoán cờ</span></button>
+    <button id="tab-space" data-mode="space"><svg><use href="#i-planet"/></svg><span data-t="space">Hệ Mặt Trời</span></button>
   </nav>
   <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
     <button id="lang-vi" data-lang="vi" aria-label="Tiếng Việt">VI</button><button id="lang-en" data-lang="en" aria-label="English">EN</button>
@@ -46,26 +52,42 @@
     <div class="row"><input id="q" type="search" autocomplete="off"><button id="find-x" class="round"><svg><use href="#i-x"/></svg></button></div>
     <ul id="list"></ul>
   </aside>
-  <article id="card" hidden aria-live="polite"></article>
-  <p id="hint" data-t="hint">Xoay quả địa cầu rồi bấm vào một nước</p>
+  <article id="card" class="card" hidden aria-live="polite"></article>
+  <p class="hint" id="hint" data-t="hint">Xoay quả địa cầu rồi bấm vào một nước</p>
   <div class="zoom">
     <button id="z-in"><svg><use href="#i-plus"/></svg></button>
     <button id="z-out"><svg><use href="#i-minus"/></svg></button>
   </div>
-  <div id="regions"></div>
+  <div id="regions" class="chips"></div>
 </main>
 
 <main id="game" hidden></main>
+<main id="space" hidden>
+  <div class="tools">
+    <button id="sp-play"></button>
+    <button id="sp-all"><svg><use href="#i-planet"/></svg><span data-t="overview">Xem tất cả</span></button>
+  </div>
+  <article id="pcard" class="card" hidden aria-live="polite"></article>
+  <p class="hint" id="sp-hint" data-t="spaceHint">Bấm vào một hành tinh để làm quen</p>
+  <div class="zoom">
+    <button id="sp-in"><svg><use href="#i-plus"/></svg></button>
+    <button id="sp-out"><svg><use href="#i-minus"/></svg></button>
+  </div>
+  <div id="planets" class="chips"></div>
+</main>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="lib/three-d3.js"></script>
-<script src="world.js"></script>
-<script src="data.js"></script>
-<script src="flags.js"></script>
-<script src="audio/clips.js"></script>
-<script src="voice.js"></script>
-<script src="globe.js"></script>
-<script src="app.js"></script>
-<script src="game.js"></script>
+<script src="world.js?v=2"></script>
+<script src="data.js?v=2"></script>
+<script src="flags.js?v=2"></script>
+<script src="audio/clips.js?v=2"></script>
+<script src="voice.js?v=2"></script>
+<script src="globe.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="planets.js?v=2"></script>
+<script src="solar.js?v=2"></script>
+<script src="space.js?v=2"></script>
 </body>
 </html>

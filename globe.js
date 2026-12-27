@@ -203,7 +203,7 @@
   const bySize = [...COUNTRIES].sort((a, b) => b.a - a.a);
 
   // ---- vòng lặp
-  let last = 0;
+  let last = 0, awake = true;
   function frame(t) {
     const dt = Math.min(.05, (t - last) / 1000); last = t; const ease = still ? 1 : 1 - Math.exp(-dt * 5);
     if (!fingers.size) {
@@ -218,11 +218,11 @@
     orbit.visible = now.d > home * .7; orbit.rotation.set(.5, now.lon * -RAD * .2, -t * .00025);
     renderer.render(scene, camera); drawLabels();
   }
-  if (!window.FREEZE) requestAnimationFrame(function loop(t) { frame(t); requestAnimationFrame(loop) });
+  if (!window.FREEZE) requestAnimationFrame(function loop(t) { if (awake) frame(t); else last = t; requestAnimationFrame(loop) });
 
   const turnTo = (lon, lat, d) => { idle = false; spin.x = spin.y = 0; want.lon = now.lon + ((lon - now.lon) % 360 + 540) % 360 - 180; want.lat = Math.max(-80, Math.min(80, lat)); if (d) want.d = clampD(d) };
   window.Globe = {
-    onpick: null, frame, pick, project, now, want,
+    sleep(s) { awake = !s }, onpick: null, frame, pick, project, now, want,
     select(k) { raiseLand(k); const c = byKey[k], deg = Math.sqrt(c.a) / 111; turnTo(...c.p, Math.min(home * .92, 1 + (.35 + deg * .062 + (c.a < 7000 ? 0 : .1)) * (W < 760 ? 1.3 : 1))) },
     clear() { picked = null; clearRaised() },
     region(lon, lat, part) { turnTo(lon, lat, 1 + (home - 1) * part) },
